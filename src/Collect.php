@@ -18,7 +18,7 @@ class Collect
 
    public function first()
    {
-       return $this->array[array_key_first($this->array)];
+       return $this->array[array_key_first($this->array)] ?? null;
    }
 
    public function count(): int
@@ -36,6 +36,11 @@ class Collect
        return new self(array_map($callback, $this->array));
    }
 
+   public function filter(callable $callback): Collect
+   {
+       return new self(array_filter($this->array, $callback, ARRAY_FILTER_USE_BOTH));
+   }
+
    public function each(callable $callback, ...$args): Collect
    {
        foreach ($this->array as $key => $item) {
@@ -46,7 +51,7 @@ class Collect
 
    public function push($value, $key = null): Collect
    {
-       if (gettype($value) === 'array') {
+       if (is_array($value)) {
            $value = new self($value);
        }
        if ($key) {
